@@ -1,0 +1,8 @@
+﻿.venv/
+__pycache__/
+*.pyc
+.env
+data/corpus.jsonl
+data/raw/
+*.faiss
+*.pkl

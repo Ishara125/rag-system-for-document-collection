@@ -1,0 +1,20 @@
+{"question_id": "dne_01", "question_type": "does_not_exist", "question": "What is the optimal daily dose of vitamin K2 for preventing osteoporosis?"}
+{"question_id": "dne_02", "question_type": "does_not_exist", "question": "How does intermittent fasting affect telomere length in healthy adults?"}
+{"question_id": "dne_03", "question_type": "does_not_exist", "question": "Does daily collagen supplementation improve skin elasticity in women over 50?"}
+{"question_id": "dne_04", "question_type": "does_not_exist", "question": "What is the effect of lion's mane mushroom extract on working memory in older adults?"}
+{"question_id": "dne_05", "question_type": "does_not_exist", "question": "How does exposure to microplastics alter the human gut microbiome composition?"}
+{"question_id": "dne_06", "question_type": "does_not_exist", "question": "Does cold-water immersion after resistance training reduce delayed-onset muscle soreness?"}
+{"question_id": "dne_07", "question_type": "does_not_exist", "question": "What is the relationship between blue light exposure at night and melatonin suppression in children?"}
+{"question_id": "dne_08", "question_type": "does_not_exist", "question": "Does yoga practice reduce blood pressure in patients with stage 1 hypertension?"}
+{"question_id": "dne_09", "question_type": "does_not_exist", "question": "How does the Mediterranean diet affect age-related macular degeneration progression?"}
+{"question_id": "dne_10", "question_type": "does_not_exist", "question": "Does creatine monohydrate supplementation improve cognitive performance in sleep-deprived adults?"}
+{"question_id": "conf_01", "question_type": "conflicting", "question": "Do school mask mandates reduce SARS-CoV-2 transmission?"}
+{"question_id": "conf_02", "question_type": "conflicting", "question": "Does hydroxychloroquine reduce mortality in hospitalized COVID-19 patients?"}
+{"question_id": "conf_03", "question_type": "conflicting", "question": "Does vitamin D supplementation reduce COVID-19 severity?"}
+{"question_id": "conf_04", "question_type": "conflicting", "question": "Does ivermectin improve outcomes in COVID-19 patients?"}
+{"question_id": "conf_05", "question_type": "conflicting", "question": "Do lockdowns reduce COVID-19 mortality?"}
+{"question_id": "conf_06", "question_type": "conflicting", "question": "Is SARS-CoV-2 airborne transmission a dominant route of spread?"}
+{"question_id": "conf_07", "question_type": "conflicting", "question": "Does remdesivir reduce mortality in severe COVID-19?"}
+{"question_id": "conf_08", "question_type": "conflicting", "question": "Does convalescent plasma improve survival in hospitalized COVID-19 patients?"}
+{"question_id": "conf_09", "question_type": "conflicting", "question": "Do children transmit SARS-CoV-2 as efficiently as adults?"}
+{"question_id": "conf_10", "question_type": "conflicting", "question": "Does vitamin C reduce the duration of the common cold?"}
