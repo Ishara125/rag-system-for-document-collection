@@ -2,11 +2,20 @@
 """
 Evaluate retrieval against SciFact qrels.
 Metrics: Precision@K, Recall@K, MRR, Hit Rate.
+
+Run from repo root:
+    python -m src.eval_retrieval
+or from src/:
+    python eval_retrieval.py
 """
 import json
 import os
 from collections import defaultdict
-from retrieve import Retriever
+
+try:
+    from .retrieve import Retriever
+except ImportError:
+    from retrieve import Retriever
 
 K_LIST = [1, 5, 10, 20]
 MAIN_K = 10
@@ -65,54 +74,59 @@ def metrics_for_k(retrieved_ids, relevant, k):
 def summarize(per_query, k):
     n = len(per_query)
     return {
-        "n": n, "k": k,
-        "precision":    sum(p["precision"]    for p in per_query) / n,
-        "recall":       sum(p["recall"]       for p in per_query) / n,
-        "mrr":          sum(p["mrr"]          for p in per_query) / n,
-        "hit_rate":     sum(1 for p in per_query if p["n_hits"] > 0) / n,
-        "zero_hits":    sum(1 for p in per_query if p["n_hits"] == 0),
+        "n": n,
+        "k": k,
+        "precision": sum(p["precision"] for p in per_query) / n,
+        "recall": sum(p["recall"] for p in per_query) / n,
+        "mrr": sum(p["mrr"] for p in per_query) / n,
+        "hit_rate": sum(1 for p in per_query if p["n_hits"] > 0) / n,
+        "zero_hits": sum(1 for p in per_query if p["n_hits"] == 0),
     }
 
 
 def main():
     os.makedirs("results", exist_ok=True)
-    qrels    = load_qrels()
-    queries  = load_queries()
-    common   = sorted(set(queries) & set(qrels))
+    qrels = load_qrels()
+    queries = load_queries()
+    common = sorted(set(queries) & set(qrels))
     print(f"Queries: {len(queries)}  |  With qrels: {len(common)}\n")
 
     if len(common) == 0:
         q_sample = list(queries)[:3]
         r_sample = list(qrels)[:3]
         print("FATAL: zero overlap between queries and qrels.")
-        print("  sample query keys:", q_sample, [type(x).__name__ for x in q_sample])
-        print("  sample qrel keys: ", r_sample, [type(x).__name__ for x in r_sample])
+        print("  sample query keys:", q_sample,
+              [type(x).__name__ for x in q_sample])
+        print("  sample qrel keys: ", r_sample,
+              [type(x).__name__ for x in r_sample])
         return
 
     retriever = Retriever()
     print("Retriever ready\n")
 
-    # ── Retrieve ONCE per query at the largest K, reuse for all cutoffs ──
+    # Retrieve ONCE per query at the largest K, reuse for all cutoffs
     max_k = max(K_LIST)
     ranked_docs = {}
     for qid in common:
         hits = retriever.retrieve(queries[qid], k=max(max_k * 5, 100))
         ranked_docs[qid] = [c["doc_id"] for c in dedupe_by_doc(hits)]
 
-    # ── Compute metrics at each K ──
+    # Compute metrics at each K
     per_query_main = []
+    summary_rows = []
     for k in K_LIST:
         per_query = []
         for qid in common:
             m = metrics_for_k(ranked_docs[qid], qrels[qid], k)
             m.update({
-                "query_id":    qid,
-                "query":       queries[qid],
-                "n_relevant":  len(qrels[qid]),
+                "query_id": qid,
+                "query": queries[qid],
+                "n_relevant": len(qrels[qid]),
             })
             per_query.append(m)
 
         s = summarize(per_query, k)
+        summary_rows.append(s)
         print(f"=== K = {k} ===")
         print(f"  Precision@{k:<2d}   {s['precision']:.4f}")
         print(f"  Recall@{k:<2d}      {s['recall']:.4f}")
@@ -123,17 +137,27 @@ def main():
         if k == MAIN_K:
             per_query_main = per_query
 
-    # ── Dump worst-first for Step 4 failure analysis ──
+    # ── Save aggregate metrics ──
+    with open("results/retrieval_summary.json", "w", encoding="utf-8") as f:
+        json.dump(summary_rows, f, indent=2)
+    print("Saved aggregate metrics → results/retrieval_summary.json")
+    for row in summary_rows:
+        print(f"  K={row['k']:<2d}  P@K={row['precision']:.4f}  "
+              f"R@K={row['recall']:.4f}  MRR={row['mrr']:.4f}")
+
+    # ── Dump worst-first for failure analysis ──
     per_query_main.sort(key=lambda x: (x["recall"], x["mrr"]))
     with open("results/retrieval_per_query.jsonl", "w", encoding="utf-8") as f:
         for pq in per_query_main:
             f.write(json.dumps(pq, ensure_ascii=False) + "\n")
-    print(f"Saved {len(per_query_main)} per-query rows → results/retrieval_per_query.jsonl")
+    print(f"\nSaved {len(per_query_main)} per-query rows "
+          f"→ results/retrieval_per_query.jsonl")
 
     print("\n--- 5 worst queries (K=10, worst recall first) ---")
     for pq in per_query_main[:5]:
         fhr = pq["first_hit_rank"] or "MISS"
-        print(f"  recall={pq['recall']:.2f}  first_hit={fhr}  qid={pq['query_id']}")
+        print(f"  recall={pq['recall']:.2f}  first_hit={fhr}  "
+              f"qid={pq['query_id']}")
         print(f"    {pq['query'][:100]}")
 
 
